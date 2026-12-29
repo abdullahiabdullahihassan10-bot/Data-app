@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al Rahuz Data - Buy Data & Airtime</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f2f2f2;padding-bottom:80px}
+.header{background:#0a7a2e;color:#fff;padding:20px 15px;border-radius:0 0 20px 20px}
+.header h2{font-size:22px}
+.wallet{background:#fff;margin:15px;border-radius:15px;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #ddd}
+.wallet b{font-size:24px;color:#0a7a2e}
+.wallet button{background:#FFD700;border:none;padding:10px 15px;border-radius:10px;font-weight:bold}
+.tabs{display:flex;gap:10px;padding:0 15px}
+.tabs button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:bold;background:#ddd}
+.tabs button.active{background:#0a7a2e;color:#fff}
+.networks{display:flex;gap:10px;padding:15px;overflow-x:auto}
+.networks button{padding:10px 18px;border-radius:20px;border:2px solid #ddd;background:#fff;font-weight:bold;white-space:nowrap}
+.networks button.active{border-color:#0a7a2e;background:#e8ffe8}
+.plans{padding:0 15px;display:flex;flex-direction:column;gap:10px}
+.plan{background:#fff;padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #ddd}
+.plan b{font-size:16px}
+.plan small{color:#888}
+.plan button{background:#0a7a2e;color:#fff;border:none;padding:10px 15px;border-radius:10px;font-weight:bold}
+.inputBox{margin:15px;background:#fff;padding:15px;border-radius:12px}
+.inputBox input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font-size:16px}
+#msg{position:fixed;bottom:20px;left:15px;right:15px;background:#222;color:#fff;padding:15px;border-radius:12px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div class="header"><h2>👋 Hello, Hassan</h2><p>Buy Data & Airtime Fast ⚡</p></div>
+<div class="wallet"><div><small>Wallet Balance</small><br><b>₦<span id="bal">5,000</span></b></div><button onclick="fund()">+ Fund Wallet</button></div>
+
+<div class="tabs"><button id="tabData" class="active" onclick="show('data')">📶 DATA</button><button id="tabAirtime" onclick="show('airtime')">📞 AIRTIME</button></div>
+
+<div class="inputBox"><label>Phone Number</label><input id="phone" placeholder="0803 123 4567" maxlength="11"></div>
+
+<div class="networks" id="nets">
+<button class="active" onclick="pickNet(this,'MTN')">MTN</button>
+<button onclick="pickNet(this,'Airtel')">Airtel</button>
+<button onclick="pickNet(this,'Glo')">Glo</button>
+<button onclick="pickNet(this,'9mobile')">9mobile</button>
+</div>
+
+<div class="plans" id="plans"></div>
+<div id="msg"></div>
+
+<script>
+let balance=5000, currentNet='MTN', mode='data';
+let dataPlans={
+ MTN:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:650,days:'30 Days'},{size:'2GB',price:1300,days:'30 Days'},{size:'5GB',price:3100,days:'30 Days'},{size:'10GB',price:6000,days:'30 Days'}],
+ Airtel:[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:700,days:'30 Days'},{size:'2GB',price:1400,days:'30 Days'},{size:'5GB',price:3300,days:'30 Days'}],
+ Glo:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:600,days:'30 Days'},{size:'2.5GB',price:1400,days:'30 Days'},{size:'5GB',price:2900,days:'30 Days'}],
+ '9mobile':[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:750,days:'30 Days'},{size:'2GB',price:1500,days:'30 Days'}]
+};
+let airtimePlans=[{size:'₦100 Airtime',price:100},{size:'₦200 Airtime',price:200},{size:'₦500 Airtime',price:500},{size:'₦1000 Airtime',price:1000}];
+
+function show(m){mode=m;document.getElementById('tabData').className=m=='data'?'active':'';document.getElementById('tabAirtime').className=m=='airtime'?'active':'';render();}
+function pickNet(btn,net){currentNet=net;document.querySelectorAll('#nets button').forEach(b=>b.className='');btn.className='active';render();}
+function render(){
+ let list = mode=='data' ? dataPlans[currentNet] : airtimePlans;
+ let html='';
+ list.forEach(p=>{html+=`<div class="plan"><div><b>${currentNet} ${p.size}</b><br><small>${mode=='data'?p.days:'Instant Delivery'}</small></div><div style="text-align:right"><b style="color:#0a7a2e">₦${p.price}</b><br><button onclick="buy(${p.price},'${p.size}')">BUY</button></div></div>`});
+ document.getElementById('plans').innerHTML=html;
+}
+function buy(price,size){
+ let phone=document.getElementById('phone').value;
+ if(phone.length<11){showMsg('❌ Enter correct phone number');return;}
+ if(balance<price){showMsg('❌ Balance no enough. Fund wallet first');return;}
+ balance-=price;document.getElementById('bal').textContent=balance.toLocaleString();
+ showMsg(`✅ Success! ${currentNet} ${size} go send to ${phone}`);
+}
+function fund(){let amt=prompt('How much you wan fund? e.g 1000');if(amt&&!isNaN(amt)){balance+=parseInt(amt);document.getElementById('bal').textContent=balance.toLocaleString();showMsg('✅ Wallet funded!');}}
+function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3000);}
+render();
+</script>
+</body>
+</html>
