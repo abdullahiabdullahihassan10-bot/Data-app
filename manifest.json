@@ -1,0 +1,8 @@
+{
+  "name": "Swift Data",
+  "short_name": "Swift Data",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a7a2e",
+  "theme_color": "#0a7a2e"
+}
