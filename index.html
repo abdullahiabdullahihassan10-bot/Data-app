@@ -6,8 +6,9 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#f2f2f2;padding-bottom:80px}
-.header{background:#0a7a2e;color:#fff;padding:20px 15px;border-radius:0 0 20px 20px}
-.header h2{font-size:22px}
+.header{background:#0a7a2e;color:#fff;padding:20px 15px;border-radius:0 0 20px 20px;display:flex;justify-content:space-between;align-items:center}
+.header h2{font-size:20px}
+.header button{background:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:bold}
 .wallet{background:#fff;margin:15px;border-radius:15px;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #ddd}
 .wallet b{font-size:24px;color:#0a7a2e}
 .wallet button{background:#FFD700;border:none;padding:10px 15px;border-radius:10px;font-weight:bold}
@@ -19,60 +20,49 @@ body{background:#f2f2f2;padding-bottom:80px}
 .networks button.active{border-color:#0a7a2e;background:#e8ffe8}
 .plans{padding:0 15px;display:flex;flex-direction:column;gap:10px}
 .plan{background:#fff;padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #ddd}
-.plan b{font-size:16px}
-.plan small{color:#888}
 .plan button{background:#0a7a2e;color:#fff;border:none;padding:10px 15px;border-radius:10px;font-weight:bold}
 .inputBox{margin:15px;background:#fff;padding:15px;border-radius:12px}
 .inputBox input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font-size:16px}
-#msg{position:fixed;bottom:20px;left:15px;right:15px;background:#222;color:#fff;padding:15px;border-radius:12px;text-align:center;display:none}
+.history{margin:15px;background:#fff;border-radius:12px;padding:15px}
+.history h3{margin-bottom:10px}
+.histItem{border-bottom:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between;font-size:14px}
+#msg{position:fixed;bottom:20px;left:15px;right:15px;background:#222;color:#fff;padding:15px;border-radius:12px;text-align:center;display:none;z-index:99}
+#auth{position:fixed;inset:0;background:#0a7a2e;display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.authBox{background:#fff;width:100%;max-width:380px;padding:25px;border-radius:20px;text-align:center}
+.authBox input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:16px}
+.authBox button{width:100%;padding:13px;background:#0a7a2e;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:16px;margin-top:10px}
+.authBox a{color:#0a7a2e;font-size:14px}
 </style>
 </head>
 <body>
-<div class="header"><h2>👋 Hello, Hassan</h2><p>Buy Data & Airtime Fast ⚡</p></div>
-<div class="wallet"><div><small>Wallet Balance</small><br><b>₦<span id="bal">5,000</span></b></div><button onclick="fund()">+ Fund Wallet</button></div>
+<div id="auth"><div class="authBox"><h1 style="color:#0a7a2e">📶 Al Rahuz Data</h1><p>Buy Data & Airtime Fast ⚡</p><div id="loginForm"><input id="loginPhone" placeholder="Phone Number e.g 08031234567"><input id="loginPin" type="password" placeholder="PIN (4 numbers)"><button onclick="doLogin()">LOGIN</button><p style="margin-top:12px"><a href="#" onclick="showSignup();return false">No account? Sign Up</a></p></div><div id="signupForm" style="display:none"><input id="signName" placeholder="Your Name"><input id="signPhone" placeholder="Phone Number"><input id="signPin" type="password" placeholder="Create 4-digit PIN"><button onclick="doSignup()">CREATE ACCOUNT</button><p style="margin-top:12px"><a href="#" onclick="showLogin();return false">Already get account? Login</a></p></div></div></div>
 
+<div class="header"><div><h2>👋 Hello, <span id="userName">Hassan</span></h2><p id="userPhone"></p></div><button onclick="logout()">Logout</button></div>
+<div class="wallet"><div><small>Wallet Balance</small><br><b>₦<span id="bal">0</span></b></div><button onclick="fund()">+ Fund Wallet</button></div>
 <div class="tabs"><button id="tabData" class="active" onclick="show('data')">📶 DATA</button><button id="tabAirtime" onclick="show('airtime')">📞 AIRTIME</button></div>
-
-<div class="inputBox"><label>Phone Number</label><input id="phone" placeholder="0803 123 4567" maxlength="11"></div>
-
-<div class="networks" id="nets">
-<button class="active" onclick="pickNet(this,'MTN')">MTN</button>
-<button onclick="pickNet(this,'Airtel')">Airtel</button>
-<button onclick="pickNet(this,'Glo')">Glo</button>
-<button onclick="pickNet(this,'9mobile')">9mobile</button>
-</div>
-
+<div class="inputBox"><label>Phone Number to Recharge</label><input id="phone" placeholder="0803 123 4567" maxlength="11"></div>
+<div class="networks" id="nets"><button class="active" onclick="pickNet(this,'MTN')">MTN</button><button onclick="pickNet(this,'Airtel')">Airtel</button><button onclick="pickNet(this,'Glo')">Glo</button><button onclick="pickNet(this,'9mobile')">9mobile</button></div>
 <div class="plans" id="plans"></div>
+<div class="history"><h3>🧾 Order History</h3><div id="histList"><p style="color:#888">No order yet</p></div></div>
 <div id="msg"></div>
-
 <script>
-let balance=5000, currentNet='MTN', mode='data';
-let dataPlans={
- MTN:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:650,days:'30 Days'},{size:'2GB',price:1300,days:'30 Days'},{size:'5GB',price:3100,days:'30 Days'},{size:'10GB',price:6000,days:'30 Days'}],
- Airtel:[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:700,days:'30 Days'},{size:'2GB',price:1400,days:'30 Days'},{size:'5GB',price:3300,days:'30 Days'}],
- Glo:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:600,days:'30 Days'},{size:'2.5GB',price:1400,days:'30 Days'},{size:'5GB',price:2900,days:'30 Days'}],
- '9mobile':[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:750,days:'30 Days'},{size:'2GB',price:1500,days:'30 Days'}]
-};
+let currentUser=null,balance=0,currentNet='MTN',mode='data';
+let dataPlans={MTN:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:650,days:'30 Days'},{size:'2GB',price:1300,days:'30 Days'},{size:'5GB',price:3100,days:'30 Days'}],Airtel:[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:700,days:'30 Days'},{size:'2GB',price:1400,days:'30 Days'}],Glo:[{size:'500MB',price:350,days:'30 Days'},{size:'1GB',price:600,days:'30 Days'},{size:'2.5GB',price:1400,days:'30 Days'}],'9mobile':[{size:'500MB',price:400,days:'30 Days'},{size:'1GB',price:750,days:'30 Days'}]};
 let airtimePlans=[{size:'₦100 Airtime',price:100},{size:'₦200 Airtime',price:200},{size:'₦500 Airtime',price:500},{size:'₦1000 Airtime',price:1000}];
-
+function showSignup(){document.getElementById('loginForm').style.display='none';document.getElementById('signupForm').style.display='block';}
+function showLogin(){document.getElementById('signupForm').style.display='none';document.getElementById('loginForm').style.display='block';}
+function doSignup(){let n=document.getElementById('signName').value,p=document.getElementById('signPhone').value,pin=document.getElementById('signPin').value;if(!n||p.length<11||pin.length<4){showMsg('❌ Fill all, PIN must be 4');return;}let users=JSON.parse(localStorage.getItem('users')||'{}');users[p]={name:n,pin:pin,bal:0,history:[]};localStorage.setItem('users',JSON.stringify(users));showMsg('✅ Account created! Login now');showLogin();}
+function doLogin(){let p=document.getElementById('loginPhone').value,pin=document.getElementById('loginPin').value;let users=JSON.parse(localStorage.getItem('users')||'{}');if(users[p]&&users[p].pin==pin){currentUser=p;balance=users[p].bal;document.getElementById('auth').style.display='none';document.getElementById('userName').textContent=users[p].name;document.getElementById('userPhone').textContent=p;document.getElementById('phone').value=p;updateBal();renderHist();render();}else showMsg('❌ Phone or PIN wrong');}
+function saveUser(){let users=JSON.parse(localStorage.getItem('users')||'{}');users[currentUser].bal=balance;localStorage.setItem('users',JSON.stringify(users));}
+function logout(){location.reload();}
 function show(m){mode=m;document.getElementById('tabData').className=m=='data'?'active':'';document.getElementById('tabAirtime').className=m=='airtime'?'active':'';render();}
-function pickNet(btn,net){currentNet=net;document.querySelectorAll('#nets button').forEach(b=>b.className='');btn.className='active';render();}
-function render(){
- let list = mode=='data' ? dataPlans[currentNet] : airtimePlans;
- let html='';
- list.forEach(p=>{html+=`<div class="plan"><div><b>${currentNet} ${p.size}</b><br><small>${mode=='data'?p.days:'Instant Delivery'}</small></div><div style="text-align:right"><b style="color:#0a7a2e">₦${p.price}</b><br><button onclick="buy(${p.price},'${p.size}')">BUY</button></div></div>`});
- document.getElementById('plans').innerHTML=html;
-}
-function buy(price,size){
- let phone=document.getElementById('phone').value;
- if(phone.length<11){showMsg('❌ Enter correct phone number');return;}
- if(balance<price){showMsg('❌ Balance no enough. Fund wallet first');return;}
- balance-=price;document.getElementById('bal').textContent=balance.toLocaleString();
- showMsg(`✅ Success! ${currentNet} ${size} go send to ${phone}`);
-}
-function fund(){let amt=prompt('How much you wan fund? e.g 1000');if(amt&&!isNaN(amt)){balance+=parseInt(amt);document.getElementById('bal').textContent=balance.toLocaleString();showMsg('✅ Wallet funded!');}}
-function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3000);}
-render();
+function pickNet(b,net){currentNet=net;document.querySelectorAll('#nets button').forEach(x=>x.className='');b.className='active';render();}
+function render(){let list=mode=='data'?dataPlans[currentNet]:airtimePlans;let h='';list.forEach(p=>{h+=`<div class="plan"><div><b>${currentNet} ${p.size}</b><br><small>${mode=='data'?p.days:'Instant'}</small></div><div style="text-align:right"><b style="color:#0a7a2e">₦${p.price}</b><br><button onclick="buy(${p.price},'${p.size}')">BUY</button></div></div>`});document.getElementById('plans').innerHTML=h;}
+function updateBal(){document.getElementById('bal').textContent=balance.toLocaleString();}
+function buy(price,size){let phone=document.getElementById('phone').value;if(phone.length<11){showMsg('❌ Enter correct number');return;}if(balance<price){showMsg('❌ Balance no enough');return;}balance-=price;saveUser();updateBal();let users=JSON.parse(localStorage.getItem('users')||'{}');users[currentUser].history.unshift({net:currentNet,size:size,phone:phone,price:price,time:new Date().toLocaleString()});localStorage.setItem('users',JSON.stringify(users));renderHist();showMsg(`✅ Success! ${currentNet} ${size} to ${phone} (Demo)`);}
+function renderHist(){let users=JSON.parse(localStorage.getItem('users')||'{}');let h=users[currentUser]?.history||[];if(!h.length){document.getElementById('histList').innerHTML='<p style="color:#888">No order yet</p>';return;}document.getElementById('histList').innerHTML=h.map(x=>`<div class="histItem"><div><b>${x.net} ${x.size}</b><br><small>${x.phone} • ${x.time}</small></div><b>₦${x.price}</b></div>`).join('');}
+function fund(){let a=prompt('How much you wan fund?');if(a&&!isNaN(a)){balance+=parseInt(a);saveUser();updateBal();showMsg('✅ Wallet funded (Demo)');}}
+function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3500);}
 </script>
 </body>
 </html>
