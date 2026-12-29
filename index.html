@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Al Rahuz Data - Buy Data & Airtime</title>
+<title>Swift Data - Buy Data & Airtime</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#f2f2f2;padding-bottom:80px}
@@ -35,9 +35,8 @@ body{background:#f2f2f2;padding-bottom:80px}
 </style>
 </head>
 <body>
-<div id="auth"><div class="authBox"><h1 style="color:#0a7a2e">📶 Al Rahuz Data</h1><p>Buy Data & Airtime Fast ⚡</p><div id="loginForm"><input id="loginPhone" placeholder="Phone Number e.g 08031234567"><input id="loginPin" type="password" placeholder="PIN (4 numbers)"><button onclick="doLogin()">LOGIN</button><p style="margin-top:12px"><a href="#" onclick="showSignup();return false">No account? Sign Up</a></p></div><div id="signupForm" style="display:none"><input id="signName" placeholder="Your Name"><input id="signPhone" placeholder="Phone Number"><input id="signPin" type="password" placeholder="Create 4-digit PIN"><button onclick="doSignup()">CREATE ACCOUNT</button><p style="margin-top:12px"><a href="#" onclick="showLogin();return false">Already get account? Login</a></p></div></div></div>
-
-<div class="header"><div><h2>👋 Hello, <span id="userName">Hassan</span></h2><p id="userPhone"></p></div><button onclick="logout()">Logout</button></div>
+<div id="auth"><div class="authBox"><h1 style="color:#0a7a2e">⚡ Swift Data</h1><p>Buy Data & Airtime Fast ⚡</p><div id="loginForm"><input id="loginPhone" placeholder="Phone Number e.g 08031234567"><input id="loginPin" type="password" placeholder="PIN (4 numbers)"><button onclick="doLogin()">LOGIN</button><p style="margin-top:12px"><a href="#" onclick="showSignup();return false">No account? Sign Up</a></p></div><div id="signupForm" style="display:none"><input id="signName" placeholder="Your Name"><input id="signPhone" placeholder="Phone Number"><input id="signPin" type="password" placeholder="Create 4-digit PIN"><button onclick="doSignup()">CREATE ACCOUNT</button><p style="margin-top:12px"><a href="#" onclick="showLogin();return false">Already get account? Login</a></p></div></div></div>
+<div class="header"><div><h2>👋 Hello, <span id="userName">User</span></h2><p id="userPhone"></p></div><button onclick="logout()">Logout</button></div>
 <div class="wallet"><div><small>Wallet Balance</small><br><b>₦<span id="bal">0</span></b></div><button onclick="fund()">+ Fund Wallet</button></div>
 <div class="tabs"><button id="tabData" class="active" onclick="show('data')">📶 DATA</button><button id="tabAirtime" onclick="show('airtime')">📞 AIRTIME</button></div>
 <div class="inputBox"><label>Phone Number to Recharge</label><input id="phone" placeholder="0803 123 4567" maxlength="11"></div>
